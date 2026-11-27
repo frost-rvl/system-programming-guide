@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../kernel/interrupt.h"
 #include "../../../lib/stdint.h"
 
 #define IDT_ENTRIES 256
@@ -38,28 +39,15 @@ struct stack_state {
   uint32_t eflags;
 } __attribute__((packed));
 
-/* interrupt_handler:
- * Deals with the interrupt signal get by the cpu
- *
- * cpu_state : hold registers state
- * interrupt : the interrupt signal
- * stack_state : hold stack state
- */
-
-void interrupt_handler(struct cpu_state cpu, uint32_t interrupt,
-                       struct stack_state stack);
-
 /*  load_idt:
  *  Load the IDT into memory (declared inside idt.s)
  *
  *  idtr: record to specify the table base address and the size
  */
-
-void load_idt(idt_record_t *idtr);
+void idt_load(idt_record_t *idtr);
 
 /* init_idt:
  *
  * Initialize the IDT
  * */
-
-void init_idt(void);
+void idt_init(void);

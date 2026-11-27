@@ -1,5 +1,7 @@
 #include "./idt.h"
 
+// https://wiki.osdev.org/Interrupt_Descriptor_Table
+
 /* Create IDT table with many IDT_ENTRIES */
 PRIVATE idt_entry_t idt[IDT_ENTRIES];
 PRIVATE idt_record_t idtr;
@@ -24,7 +26,7 @@ PRIVATE void idt_set_gate(uint8_t num, uint32_t isr, uint16_t cs,
   idt[num].isr_high = (isr >> 16) & 0xFFFF;
 }
 
-PUBLIC void init_idt(void) {
+PUBLIC void idt_init(void) {
   idt_set_gate(0, (uint32_t)interrupt_handler_0, KERNEL_CS, 0x8E);
   idt_set_gate(1, (uint32_t)interrupt_handler_1, KERNEL_CS, 0x8E);
   idt_set_gate(2, (uint32_t)interrupt_handler_2, KERNEL_CS, 0x8E);
@@ -38,5 +40,5 @@ PUBLIC void init_idt(void) {
   idtr.limit = sizeof(idt) - 1;
   idtr.base = (uint32_t)&idt;
 
-  load_idt(&idtr);
+  idt_load(&idtr);
 }

@@ -1,3 +1,6 @@
+; declare interrupt_handler as an extern function
+extern interrupt_handler
+
 ; Macro for interrupts WITHOUT a cpu-pushed error code
 %macro no_error_code_interrupt_handler 1
 global interrupt_handler_%1 ; make global interrupt_handler accessible outside this file
@@ -54,12 +57,12 @@ no_error_code_interrupt_handler 5
 no_error_code_interrupt_handler 6
 no_error_code_interrupt_handler 7
 
-global load_idt
-; load_idt - Loads the interrupt descriptor table (IDT)
+global idt_load
+; idt_load - Loads the interrupt descriptor table (IDT)
 ; stack: [esp + 4] the address of the first entry in the IDT
 ;        [esp] the return address
 
-load_idt:
+idt_load:
   mov eax, [esp + 4]; load the address of the IDT into register eax
   lidt [eax] ; load the IDT
   ret ; return to the calling function
