@@ -17,22 +17,72 @@
 #define PIC2_START_INTERRUPT 0x28
 #define PIC2_END_INTERRUPT PIC2_START_INTERRUPT + 7
 
-#define PIC_ACK 0x20
+#define PIC_EOI 0x20
 
-/* pic_acknowledge
- * Acknowledge an interrupt from either PIC1 or PIC2
+/* NOTE:
+ * IRQ : identifies the hardware interrupt line
+ * Interrupt vector : identifies the interrupt handler that the CPU should
+ * execute
+ * PIC1 aka Master : 0-7 IRQs and 0x08-0x0F(8-15) Default vectors
+ * PIC2 aka Slave : 8-15 IRQs and 0x70-0x77(112-119) Default vectors
  *
+ * NOTE:
+ * in x86 CPU reserves 0-32 interrupt vectors for exceptions
+ *
+ * NOTE:
+ * PIC has register called Interrupt Mask Register (IMR)
+ * 00000000 (all IRQ are enabled)
+ * 00000010 (IRQ1 is enabled)
+ * 11111111 (all IRQs are disabled)
  * */
-void pic_acknowledge(uint32_t interrupt);
+
+/* reinitialize the PIC controllers, giving them specified vector offsets
+ * rather than 8h and 70h, as configured by default
+ *
+ * ICW1 start initialization and configure basic behavior
+ * ICW4 configure CPU operating mode
+ * */
+
+#define ICW1_ICW4 0x01     /* Indicates that ICW4 will be present */
+#define ICW1_SINGLE 0x02   /* Single (cascade) mode */
+#define ICW1_INTERVAL 0x04 /* Call address interval 4 (8) */
+#define ICW1_LEVEL 0x08    /* Level triggered (edge) mode */
+#define ICW1_INIT 0x10     /* Initialization - required! */
+
+#define ICW4_8086 0x01       /* 8086/88 (MCS-80/85) mode */
+#define ICW4_AUTO 0x02       /* Auto (normal) EOI */
+#define ICW4_BUF_SLAVE 0x08  /* Buffered mode/slace */
+#define ICW4_BUF_MASTER 0x0C /* Buffered mode/master */
+#define ICW4_SFNM 0x10       /* Special fully nested (not) */
+
+#define CASCADE_IRQ 2
+
+/* pic_sendEOI
+ * Return the 0x20 (End Of interrupt) to the PIC
+ *
+ * irq: interrupt request
+ * */
+void pic_sendEOI(uint8_t irq);
 
 /* pic_remap
- * Adjust the base for IRQs out of the intel CPU range
+ * Adjust the base for IRQs for PICs
  *
+ * offset1 : vector offset for master PIC vectors on the master become
+ * offset1..offset1+7
+ * offset2 : for slave PIC : offset2..offset2+7
  * */
-void pic_remap(void);
+void pic_remap(uint8_t offset1, uint8_t offset2);
 
-/* pic_unmask
- * Clear IMR (interrupt Mask Register) bit in PIC
+/* irq_clear_mask
+ * unmask (enable) the given IRQ
  *
+ * irq : interrupt request
  * */
-void pic_unmask(uint8_t irq);
+void irq_clear_mask(uint8_t irq);
+
+/* irq_set_mask
+ * mask (disable) the given IRQ
+ *
+ * irq : interrupt request
+ * */
+void irq_set_mask(uint8_t irq);

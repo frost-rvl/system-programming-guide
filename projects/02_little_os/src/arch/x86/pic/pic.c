@@ -1,24 +1,79 @@
 #include "pic.h"
 
-/* pic_acknowledge
- * Acknowledge an interrupt from either PIC1 or PIC2
- *
- * Sends an End of Interrupt (EOI) to the PIC(s) that signaled the interrupt.
- * If the interrupt came from PIC2 (slave), acknowledge PIC2 first, then PIC1
- * (master), since the slave cascades through the master.
- *
- * interrupt : The interrupt number that was triggered
- */
-PUBLIC void pic_acknowledge(uint32_t interrupt) {
-  if (interrupt < PIC1_START_INTERRUPT || interrupt > PIC2_END_INTERRUPT) {
+// https://wiki.osdev.org/8259_PIC
+
+PUBLIC void pic_sendEOI(uint8_t irq) {
+  if (irq < PIC1_START_INTERRUPT || irq > PIC2_END_INTERRUPT) {
     return;
   }
 
-  if (interrupt < PIC2_START_INTERRUPT) {
-    outb(PIC1, PIC_ACK);
-  } else {
-    outb(PIC2, PIC_ACK);
-  }
+  // issue the command for both PIC in case of PIC2
+  if (irq >= 8)
+    outb(PIC2_COMMAND, PIC_EOI);
+  outb(PIC1_COMMAND, PIC_EOI);
 }
 
-PUBLIC void pic_unmask(uint8_t irq) { irq = irq + 0; }
+PUBLIC void pic_remap(uint8_t offset1, uint8_t offset2) {
+
+  // ICW1: Tell the PIC to initialize
+  outb(PIC1_COMMAND,
+       ICW1_INIT | ICW1_ICW4); // Start initialization in cascade mode
+  io_wait();
+  outb(PIC2_COMMAND, ICW1_INIT | ICW1_ICW4);
+  io_wait();
+
+  // ICW2: PIC now expects the vector offset
+  outb(PIC1_DATA, offset1);
+  io_wait();
+  outb(PIC2_DATA, offset2);
+  io_wait();
+
+  // ICW3: PIC now expects cascade configuration
+  outb(PIC1_DATA, 1 << CASCADE_IRQ);
+  // tell Master PIC that there is a slave PIC at IRQ2
+  io_wait();
+  outb(PIC2_DATA, CASCADE_IRQ);
+  // tell Slave PIC its cascade identity
+  io_wait();
+
+  // ICW4: PIC now expects CPU mode
+  outb(PIC1_DATA, ICW4_8086);
+  io_wait();
+  outb(PIC2_DATA, ICW4_8086);
+  io_wait();
+
+  // Unmask both PICs
+  outb(PIC1_DATA, 0);
+  outb(PIC2_DATA, 0);
+}
+
+PUBLIC void irq_clear_mask(uint8_t irq) {
+  uint16_t port;
+  uint8_t value;
+
+  if (irq < 8) {
+    port = PIC1_DATA;
+  } else {
+    port = PIC2_DATA;
+    irq -= 8;
+  }
+
+  // read and modify current IMR
+  value = inb(port) & ~(1 << irq);
+  outb(port, value);
+}
+
+PUBLIC void irq_set_mask(uint8_t irq) {
+  uint16_t port;
+  uint8_t value;
+
+  if (irq < 8) {
+    port = PIC1_DATA;
+  } else {
+    port = PIC1_DATA;
+    irq -= 8;
+  }
+
+  value = inb(port) | (1 << irq);
+  outb(port, value);
+}
