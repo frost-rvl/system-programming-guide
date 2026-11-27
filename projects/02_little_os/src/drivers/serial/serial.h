@@ -1,6 +1,8 @@
 #ifndef SERIAL_H
 #define SERIAL_H
 
+#include "../../arch/x86/io/io.h"
+
 /* Serial port */
 
 #define SERIAL_COM1_BASE 0x3F8 /* COM1 base port */

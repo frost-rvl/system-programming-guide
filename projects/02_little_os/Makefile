@@ -1,5 +1,5 @@
-SOURCES_C = $(wildcard src/*/*.c src/*/*/*.c)
-SOURCES_ASM = $(wildcard src/*/*.s)
+SOURCES_C = $(shell find src -name '*.c')
+SOURCES_ASM = $(shell find src -name '*.s')
 
 OBJECTS_C = $(patsubst src/%.c,build/%.o,$(SOURCES_C))
 OBJECTS_ASM = $(patsubst src/%.s,build/%_asm.o,$(SOURCES_ASM))

@@ -1,8 +1,8 @@
 #include "../drivers/serial/serial.h"
 #include "../drivers/vga/vga.h"
 // #include "../lib/log.h"
+#include "../arch/x86/gdt/gdt.h"
 #include "../lib/stdio.h"
-#include "../memory/gdt.h"
 
 char *os_name = "little_os";
 
