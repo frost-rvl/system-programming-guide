@@ -4,7 +4,7 @@
 
 /* Create IDT table with many IDT_ENTRIES */
 PRIVATE idt_entry_t idt[IDT_ENTRIES];
-PRIVATE idt_record_t idtr;
+PRIVATE idt_register_t idtr;
 
 /* Declarations for every stub */
 extern void interrupt_handler_0(void);

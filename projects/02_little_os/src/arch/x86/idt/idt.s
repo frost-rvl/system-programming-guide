@@ -41,7 +41,7 @@ common_interrupt_handler:
     pop edi
     pop ebp
 
-    ; restore the esp ( clean up the error code and interrupt number )
+    ; restore the esp + 8 bytes ( clean up the error code and interrupt number)
     add esp, 8
 
     ; return to the code that interrupted

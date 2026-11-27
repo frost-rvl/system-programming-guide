@@ -1,9 +1,8 @@
 #pragma once
-#include "../../../kernel/interrupt.h"
 #include "../../../lib/stdint.h"
+#include "../gdt/gdt.h"
 
 #define IDT_ENTRIES 256
-#define KERNEL_CS 0x08
 
 /* Interrupt Entry */
 typedef struct {
@@ -14,11 +13,11 @@ typedef struct {
   uint16_t isr_high;  // higher 16 bits of the ISR's address
 } __attribute__((packed)) idt_entry_t;
 
-/* IDT Record structure */
+/* IDT Regsiter structure */
 typedef struct {
   uint16_t limit;
   uint32_t base;
-} __attribute__((packed)) idt_record_t;
+} __attribute__((packed)) idt_register_t;
 
 /* Saves registers state */
 struct cpu_state {
@@ -44,7 +43,7 @@ struct stack_state {
  *
  *  idtr: record to specify the table base address and the size
  */
-void idt_load(idt_record_t *idtr);
+void idt_load(idt_register_t *idtr);
 
 /* init_idt:
  *
