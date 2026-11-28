@@ -15,6 +15,8 @@ extern void interrupt_handler_4(void);
 extern void interrupt_handler_5(void);
 extern void interrupt_handler_6(void);
 extern void interrupt_handler_7(void);
+extern void interrupt_handler_32(void);
+extern void interrupt_handler_33(void);
 
 /* Helper to fill one idt gate */
 PRIVATE void idt_set_gate(uint8_t num, uint32_t isr, uint16_t cs,
@@ -35,6 +37,9 @@ PUBLIC void idt_init(void) {
   idt_set_gate(5, (uint32_t)interrupt_handler_5, KERNEL_CS, 0x8E);
   idt_set_gate(6, (uint32_t)interrupt_handler_6, KERNEL_CS, 0x8E);
   idt_set_gate(7, (uint32_t)interrupt_handler_7, KERNEL_CS, 0x8E);
+
+  idt_set_gate(32, (uint32_t)interrupt_handler_32, KERNEL_CS, 0x8E);
+  idt_set_gate(33, (uint32_t)interrupt_handler_33, KERNEL_CS, 0x8E);
 
   /*Build the record */
   idtr.limit = sizeof(idt) - 1;

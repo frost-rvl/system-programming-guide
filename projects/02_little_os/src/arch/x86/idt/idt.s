@@ -57,6 +57,9 @@ no_error_code_interrupt_handler 5
 no_error_code_interrupt_handler 6
 no_error_code_interrupt_handler 7
 
+no_error_code_interrupt_handler 32 ; vector 0x20 timer
+no_error_code_interrupt_handler 33 ; vector 0x21 keyboard
+
 global idt_load
 ; idt_load - Loads the interrupt descriptor table (IDT)
 ; stack: [esp + 4] the address of the first entry in the IDT

@@ -78,9 +78,9 @@
 /* pic_sendEOI
  * Return the 0x20 (End Of interrupt) to the PIC
  *
- * irq: interrupt request
+ * interrupt_vector
  * */
-void pic_sendEOI(uint8_t irq);
+void pic_sendEOI(uint8_t interrupt_vector);
 
 /* pic_remap
  * Adjust the base for IRQs for PICs

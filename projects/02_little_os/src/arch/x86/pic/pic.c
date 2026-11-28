@@ -2,14 +2,16 @@
 
 // https://wiki.osdev.org/8259_PIC
 
-PUBLIC void pic_sendEOI(uint8_t irq) {
-  if (irq < PIC1_OFFSET || irq > PIC2_END_INTERRUPT) {
+PUBLIC void pic_sendEOI(uint8_t interrupt_vector) {
+  if (interrupt_vector < PIC1_OFFSET || interrupt_vector > PIC2_END_INTERRUPT) {
     return;
   }
 
   // issue the command for both PIC in case of PIC2
-  if (irq >= 8)
+  if (interrupt_vector >= PIC2_OFFSET) {
     outb(PIC2_COMMAND, PIC_EOI);
+  }
+
   outb(PIC1_COMMAND, PIC_EOI);
 }
 
