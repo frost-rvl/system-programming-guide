@@ -1,5 +1,6 @@
 #ifndef VGA_H
 #define VGA_H
+#include "lib/stdint.h"
 
 /* Available colors handeld by the framebuffer of VGA
  * */
@@ -30,7 +31,7 @@ enum {
  * return - number of character printed
  * */
 
-int fb_write(char *buf, unsigned int len);
+int fb_write(char *buf, uint32_t len);
 
 /* fb_set_color
  * Change the color of the character on the VGA screen
@@ -38,7 +39,7 @@ int fb_write(char *buf, unsigned int len);
  * fg : foreground color
  * bg : background color
  * */
-void fb_set_color(unsigned int fg, unsigned int bg);
+void fb_set_color(uint32_t fg, uint32_t bg);
 
 /* fb_clear_screen
  * This clear all the VGA screen ( we can call it before printing )

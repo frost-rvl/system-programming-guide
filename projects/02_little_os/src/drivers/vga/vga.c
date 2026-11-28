@@ -18,10 +18,10 @@
 
 PRIVATE volatile char *fb = (char *)0x000B8000;
 // the frame buffer pointer
-PRIVATE unsigned short cursor_pos = 0;
+PRIVATE uint16_t cursor_pos = 0;
 // the cursor position
-PRIVATE unsigned int fg_color = FB_WHITE;
-PRIVATE unsigned int bg_color = FB_BLACK;
+PRIVATE uint32_t fg_color = FB_WHITE;
+PRIVATE uint32_t bg_color = FB_BLACK;
 // the frame buffer default color
 
 /* fb_write_cell
@@ -32,8 +32,7 @@ PRIVATE unsigned int bg_color = FB_BLACK;
  * fg : foreground color
  * bg : background color
  * */
-PRIVATE void fb_write_cell(unsigned int i, char c, unsigned char fg,
-                           unsigned char bg) {
+PRIVATE void fb_write_cell(uint32_t i, char c, uint8_t fg, uint8_t bg) {
   fb[i * FB_CELL_SIZE] = c;
   fb[i * FB_CELL_SIZE + 1] = ((bg & 0x0F) << 4 | (fg & 0x0F));
   // i * FB_CELL_SIZE because VGA hold a character information on
@@ -46,7 +45,7 @@ PRIVATE void fb_write_cell(unsigned int i, char c, unsigned char fg,
  * i : destination cell
  * j : origin cell
  * */
-PRIVATE void fb_move_cell(unsigned int i, unsigned int j) {
+PRIVATE void fb_move_cell(uint32_t i, uint32_t j) {
   fb[i * FB_CELL_SIZE] = fb[j * FB_CELL_SIZE];
   fb[i * FB_CELL_SIZE + 1] = fb[j * FB_CELL_SIZE + 1];
 }
@@ -56,8 +55,8 @@ PRIVATE void fb_move_cell(unsigned int i, unsigned int j) {
  *
  * x : the row index
  * */
-PRIVATE void fb_clear_row(unsigned int x) {
-  for (unsigned int i = 0; i < FB_COLUMN_COUNT; i++) {
+PRIVATE void fb_clear_row(uint32_t x) {
+  for (uint32_t i = 0; i < FB_COLUMN_COUNT; i++) {
     fb_write_cell(index_2d(i, x, FB_COLUMN_COUNT), ' ', fg_color, bg_color);
   }
 }
@@ -67,8 +66,8 @@ PRIVATE void fb_clear_row(unsigned int x) {
  *
  * */
 PRIVATE void fb_scroll() {
-  for (unsigned int j = 0; j < FB_ROW_COUNT - 1; j++) {
-    for (unsigned int k = 0; k < FB_COLUMN_COUNT; k++) {
+  for (uint32_t j = 0; j < FB_ROW_COUNT - 1; j++) {
+    for (uint32_t k = 0; k < FB_COLUMN_COUNT; k++) {
       fb_move_cell(index_2d(k, j, FB_COLUMN_COUNT),
                    index_2d(k, j + 1, FB_COLUMN_COUNT));
     }
@@ -83,15 +82,15 @@ PRIVATE void fb_scroll() {
  * pos : the new position of the cursor
  * */
 
-PRIVATE void fb_move_cursor(unsigned short pos) {
+PRIVATE void fb_move_cursor(uint16_t pos) {
   outb(FB_COMMAND_PORT, FB_HIGH_BYTE_COMMAND);
   outb(FB_DATA_PORT, ((pos >> 8) & 0x00FF));
   outb(FB_COMMAND_PORT, FB_LOW_BYTE_COMMAND);
   outb(FB_DATA_PORT, pos & 0x00FF);
 }
 
-PUBLIC int fb_write(char *buf, unsigned int len) {
-  unsigned i = 0;
+PUBLIC int fb_write(char *buf, uint32_t len) {
+  uint32_t i = 0;
   for (i = 0; i < len; i++) {
     if (buf[i] == '\n') {
       cursor_pos = next_multiple(cursor_pos, FB_COLUMN_COUNT);
@@ -112,13 +111,13 @@ PUBLIC int fb_write(char *buf, unsigned int len) {
   return (int)i; // TODO: Need to be checked twice
 }
 
-PUBLIC void fb_set_color(unsigned int fg, unsigned int bg) {
+PUBLIC void fb_set_color(uint32_t fg, uint32_t bg) {
   fg_color = fg;
   bg_color = bg;
 }
 
 PUBLIC void fb_clear_screen() {
-  for (unsigned int i = 0; i < FB_ROW_COUNT; i++)
+  for (uint32_t i = 0; i < FB_ROW_COUNT; i++)
     fb_clear_row(i);
   cursor_pos = 0;
 }

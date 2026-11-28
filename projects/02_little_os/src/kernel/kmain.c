@@ -1,4 +1,3 @@
-// #include "lib/log.h"
 #include "arch/x86/cpu/cpu.h"
 #include "arch/x86/gdt/gdt.h"
 #include "arch/x86/idt/idt.h"
@@ -6,35 +5,29 @@
 #include "drivers/keyboard/kbd.h"
 #include "drivers/serial/serial.h"
 #include "drivers/vga/vga.h"
+#include "lib/log.h"
 #include "lib/stdio.h"
 
 char *os_name = "little_os";
 
 int kmain() {
-  /* Init stdio */
+  /* console_init */
   stdio_set_device(DEVICE_VGA);
+  fb_clear_screen();
   set_color(COLOR_RESET);
+  serial_init(SERIAL_COM1_BASE, 57600);
+  printf("%s\n", os_name);
 
   /* Segment setup */
   gdt_init();
-
-  /* Configure COM1 */
-  serial_configure_baud_rate(SERIAL_COM1_BASE, 2);
-  serial_configure_line(SERIAL_COM1_BASE);
-  serial_configure_buffers(SERIAL_COM1_BASE);
-  serial_configure_modem(SERIAL_COM1_BASE);
-  fb_clear_screen();
-  printf("%s\n", os_name);
-
   /* Remap interrupt controller then build IDT */
   pic_remap(PIC1_OFFSET, PIC2_OFFSET);
   idt_init();
-
   /* Init driver */
   kbd_init();
 
   cpu_interrupts_enable();
-  serial_write(SERIAL_COM1_BASE, "interrupts enabled\n", 19);
+  dlog_msg(DEVICE_SERIAL, LOG_INFO, "interrupt enabled\n");
 
   cpu_halt();
 
