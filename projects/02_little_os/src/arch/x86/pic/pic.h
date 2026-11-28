@@ -13,9 +13,27 @@
 #define PIC2_DATA (PIC2 + 2)
 
 /* The PIC interrupts have been remapped */
-#define PIC1_START_INTERRUPT 0x20
-#define PIC2_START_INTERRUPT 0x28
-#define PIC2_END_INTERRUPT PIC2_START_INTERRUPT + 7
+#define PIC1_OFFSET 0x20
+#define PIC2_OFFSET 0x28
+#define PIC2_END_INTERRUPT PIC2_OFFSET + 7
+
+/* PC/AT IRQ line assignments (8259A pin numbers) */
+#define IRQ_TIMER 0
+#define IRQ_KEYBOARD 1
+#define IRQ_CASCADE 2
+#define IRQ_COM2 3
+#define IRQ_COM1 4
+#define IRQ_LPT2 5
+#define IRQ_FLOPPY 6
+#define IRQ_LPT1 7
+#define IRQ_RTC 8
+#define IRQ_MOUSE 12
+#define IRQ_FPU 13
+#define IRQ_ATA_PRIMARY 14
+#define IRQ_ATA_SECONDARY 15
+
+/*IRQ to vector*/
+#define PIC_IRQ(n) (((n) < 8) ? (PIC1_OFFSET + (n)) : (PIC2_OFFSET + ((n) - 8)))
 
 #define PIC_EOI 0x20
 
@@ -73,16 +91,16 @@ void pic_sendEOI(uint8_t irq);
  * */
 void pic_remap(uint8_t offset1, uint8_t offset2);
 
-/* irq_clear_mask
+/* pic_irq_unmask
  * unmask (enable) the given IRQ
  *
  * irq : interrupt request
  * */
-void irq_clear_mask(uint8_t irq);
+void pic_irq_unmask(uint8_t irq);
 
-/* irq_set_mask
+/* pic_irq_mask
  * mask (disable) the given IRQ
  *
  * irq : interrupt request
  * */
-void irq_set_mask(uint8_t irq);
+void pic_irq_mask(uint8_t irq);

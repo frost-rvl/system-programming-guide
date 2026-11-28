@@ -3,7 +3,7 @@
 // https://wiki.osdev.org/8259_PIC
 
 PUBLIC void pic_sendEOI(uint8_t irq) {
-  if (irq < PIC1_START_INTERRUPT || irq > PIC2_END_INTERRUPT) {
+  if (irq < PIC1_OFFSET || irq > PIC2_END_INTERRUPT) {
     return;
   }
 
@@ -47,7 +47,7 @@ PUBLIC void pic_remap(uint8_t offset1, uint8_t offset2) {
   outb(PIC2_DATA, 0);
 }
 
-PUBLIC void irq_clear_mask(uint8_t irq) {
+PUBLIC void pic_irq_unmask(uint8_t irq) {
   uint16_t port;
   uint8_t value;
 
@@ -63,7 +63,7 @@ PUBLIC void irq_clear_mask(uint8_t irq) {
   outb(port, value);
 }
 
-PUBLIC void irq_set_mask(uint8_t irq) {
+PUBLIC void pic_irq_mask(uint8_t irq) {
   uint16_t port;
   uint8_t value;
 
