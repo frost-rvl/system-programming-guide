@@ -116,6 +116,7 @@ PUBLIC void fb_set_color(unsigned int fg, unsigned int bg) {
 }
 
 PUBLIC void fb_clear_screen() {
-  for (unsigned int i = 0; i < FB_ROW_COUNT - 1; i++)
+  for (unsigned int i = 0; i < FB_ROW_COUNT; i++)
     fb_clear_row(i);
+  cursor_pos = 0;
 }
