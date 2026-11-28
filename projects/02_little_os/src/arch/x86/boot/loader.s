@@ -11,12 +11,13 @@ align 4 ; align at 4 bytes
 kernel_stack: ; label points to beginning of memory
   resb KERNEL_STACK_SIZE ; reserve stack for the kernel
 
-section .text ; start of the text (code) section
+section .multiboot
 align 4 ; the code must be 4 byte aligned
   dd MAGIC_NUMBER ; write the magicnumber to machine code
   dd FLAGS ; the flags
   dd CHECKSUM ; and the checksum
 
+section .text ; start of the text (code) section
 loader: ; label (defined as entry point in linker script)
   mov eax, 0xCAFEBABE ; place the number 0xCAFEBABE in the register eax
   mov esp, kernel_stack + KERNEL_STACK_SIZE ; point esp to the start of the stack (end of memory are) 
