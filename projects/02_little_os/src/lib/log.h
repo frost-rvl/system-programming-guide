@@ -1,7 +1,6 @@
 #ifndef LOG_H
 #define LOG_H
 
-#include "stdio.h"
 enum { LOG_DEBUG, LOG_INFO, LOG_ERROR, LOG_RESET };
 
 /* log_msg

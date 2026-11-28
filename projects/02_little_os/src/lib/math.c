@@ -1,4 +1,4 @@
-#include "./math.h"
+#include "math.h"
 
 PUBLIC unsigned int index_2d(unsigned x, unsigned y, unsigned int width) {
   return x + y * width;

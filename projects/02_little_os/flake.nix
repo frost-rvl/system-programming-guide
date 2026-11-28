@@ -41,6 +41,7 @@
               nasm
               gnumake
               cdrkit /* to install genisoimage */
+              bear
             ])
             ++ pkgs.lib.optionals pkgs.stdenv.isLinux (with pkgs; [
               grub2

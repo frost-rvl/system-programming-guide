@@ -1,4 +1,5 @@
 #include "pic.h"
+#include "arch/x86/io/io.h"
 
 // https://wiki.osdev.org/8259_PIC
 

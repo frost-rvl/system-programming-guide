@@ -1,4 +1,5 @@
-#include "./idt.h"
+#include "idt.h"
+#include "arch/x86/gdt/gdt.h"
 
 // https://wiki.osdev.org/Interrupt_Descriptor_Table
 

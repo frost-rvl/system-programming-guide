@@ -1,4 +1,5 @@
-#include "./log.h"
+#include "log.h"
+#include "stdio.h"
 
 PUBLIC void log_msg(unsigned int type, const char *msg) {
   switch (type) {

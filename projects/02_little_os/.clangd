@@ -2,3 +2,7 @@ CompileFlags:
   Add:
     - "-DPUBLIC="
     - "-DPRIVATE=static"
+    - -Isrc/lib
+    - -m32
+    - -ffreestanding
+    - -nostdinc

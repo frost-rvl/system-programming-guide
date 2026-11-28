@@ -1,6 +1,5 @@
 #pragma once
-#include "../../../lib/stdint.h"
-#include "../gdt/gdt.h"
+#include "lib/stdint.h"
 
 #define IDT_ENTRIES 256
 

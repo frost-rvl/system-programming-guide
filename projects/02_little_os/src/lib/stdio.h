@@ -1,8 +1,8 @@
 #ifndef STDIO_H
 #define STDIO_H
 
-#include "./stdarg.h"
-#include "./stdint.h"
+#include "stdarg.h"
+#include "stdint.h"
 
 /* Device type used */
 #define DEVICE_VGA 0

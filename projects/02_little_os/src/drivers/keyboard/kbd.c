@@ -1,4 +1,9 @@
-#include "./kbd.h"
+#include "kbd.h"
+#include "arch/x86/idt/idt.h"
+#include "arch/x86/idt/isr.h"
+#include "arch/x86/io/io.h"
+#include "arch/x86/pic/pic.h"
+#include "lib/stdio.h"
 
 // Translate scancode from keyboard into ascii
 // https://wiki.osdev.org/index.php?title=PS/2_Keyboard
@@ -34,11 +39,35 @@ PRIVATE char scancode_to_ascii(uint8_t sc) {
   return ascii[sc];
 }
 
-PUBLIC uint8_t kbd_read_scan_code(void) { return inb(KBD_DATA_PORT); }
+/*NOTE:
+ * scan-code: is a number used by keyboad protocol to uniquely identify
+ * a computer keyboard key.
+ * */
 
-PUBLIC void kbd_handle(uint8_t scancode) {
-  char c = scancode_to_ascii(scancode);
+/* read_scan_code:
+ * Reads a scan code from the keyboad
+ *
+ * @return the scan code (NOT and ASCII character)
+ * */
+PRIVATE uint8_t kbd_read_scan_code(void) { return inb(KBD_DATA_PORT); }
+
+/* kbd_handler
+ * Translate scancode into ascii code and print
+ *
+ * cpu : cpu state before interrupt
+ * stack : stack state before interrupt
+ * */
+PRIVATE void kbd_handler(struct cpu_state *cpu, struct stack_state *stack) {
+  // unused
+  (void)cpu;
+  (void)stack;
+  char c = scancode_to_ascii(kbd_read_scan_code());
   if (c) {
     putchar(c);
   }
+}
+
+PUBLIC void kbd_init(void) {
+  isr_register(PIC_IRQ(IRQ_KEYBOARD), kbd_handler);
+  pic_irq_unmask(IRQ_KEYBOARD);
 }

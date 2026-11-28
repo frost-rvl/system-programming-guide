@@ -1,4 +1,5 @@
 #include "serial.h"
+#include "arch/x86/io/io.h"
 
 /* The I/O ports */
 

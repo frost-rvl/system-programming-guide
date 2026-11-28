@@ -1,5 +1,5 @@
 #include "isr.h"
-#include "../pic/pic.h"
+#include "arch/x86/pic/pic.h"
 
 PRIVATE isr_handler_t handlers[IDT_ENTRIES];
 

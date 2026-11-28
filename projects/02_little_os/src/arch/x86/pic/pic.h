@@ -1,6 +1,5 @@
 #pragma once
-#include "../../../lib/stdint.h"
-#include "../io/io.h"
+#include "lib/stdint.h"
 
 /*IO base address for master PIC*/
 #define PIC1 0x20

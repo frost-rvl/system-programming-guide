@@ -1,5 +1,5 @@
 #pragma once
-#include "../../../lib/stdint.h"
+#include "lib/stdint.h"
 
 #define GDT_ENTRIES 5
 

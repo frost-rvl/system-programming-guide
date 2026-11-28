@@ -1,16 +1,18 @@
-#include "../drivers/serial/serial.h"
-#include "../drivers/vga/vga.h"
-// #include "../lib/log.h"
-#include "../arch/x86/gdt/gdt.h"
-#include "../arch/x86/idt/idt.h"
-#include "../arch/x86/pic/pic.h"
-#include "../lib/stdio.h"
+#include "drivers/serial/serial.h"
+#include "drivers/vga/vga.h"
+// #include "lib/log.h"
+#include "arch/x86/gdt/gdt.h"
+#include "arch/x86/idt/idt.h"
+#include "arch/x86/pic/pic.h"
+#include "drivers/keyboard/kbd.h"
+#include "lib/stdio.h"
 
 char *os_name = "little_os";
 
 int kmain() {
   /* Init stdio */
   stdio_set_device(DEVICE_VGA);
+  set_color(COLOR_RESET);
 
   /* Segment setup */
   gdt_init();
@@ -27,9 +29,8 @@ int kmain() {
   pic_remap(PIC1_OFFSET, PIC2_OFFSET);
   idt_init();
 
-  /* Unmask handled IRQ */
-  pic_irq_unmask(IRQ_TIMER);
-  pic_irq_unmask(IRQ_KEYBOARD);
+  /* Init driver */
+  kbd_init();
 
   __asm__ volatile("sti"); // Allow the CPU to respond to interrupts
   serial_write(SERIAL_COM1_BASE, "interrupts enabled\n", 19);
@@ -37,6 +38,8 @@ int kmain() {
   for (;;) { // wait next interrupt
     __asm__ volatile("hlt");
   }
+
+  __asm__ volatile("cli");
 
   /* VGA test */
   // char *buf = "----------Hello World!----------\n";

@@ -1,4 +1,4 @@
-#include "./string.h"
+#include "string.h"
 
 PRIVATE void reverse(char *str, int length) {
   int start = 0;

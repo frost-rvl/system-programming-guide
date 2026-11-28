@@ -1,7 +1,7 @@
-#include "./stdio.h"
-#include "../drivers/serial/serial.h"
-#include "../drivers/vga/vga.h"
-#include "./string.h"
+#include "stdio.h"
+#include "drivers/serial/serial.h"
+#include "drivers/vga/vga.h"
+#include "string.h"
 
 PRIVATE uint8_t current_device = DEVICE_SERIAL;
 

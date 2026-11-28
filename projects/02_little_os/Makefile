@@ -7,7 +7,7 @@ OBJECTS = $(OBJECTS_C) $(OBJECTS_ASM)
 
 CC= gcc
 CFLAGS= -g -DPUBLIC= -DPRIVATE=static -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector \
-				-nostartfiles -nodefaultlibs -Wall -Wextra -Werror -c
+				-nostartfiles -nodefaultlibs -Wall -Wextra -Werror -c -Isrc
 
 LDFLAGS= -T link.ld -melf_i386
 AS= nasm
