@@ -87,7 +87,7 @@ PUBLIC int printf(unsigned char device, const char *fmt, ...) {
   return n;
 }
 
-PUBLIC void set_color(unsigned int device, unsigned int level) {
+PUBLIC void set_color(unsigned char device, unsigned int level) {
   switch (level) {
   case COLOR_DEBUG: {
     if (device == DEVICE_VGA)

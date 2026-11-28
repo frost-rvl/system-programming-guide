@@ -45,6 +45,6 @@ int putchar(unsigned char device, char c);
  * device : the target device
  * level : the color level
  * */
-void set_color(unsigned int device, unsigned int level);
+void set_color(unsigned char device, unsigned int level);
 
 #endif // STDIO_H
