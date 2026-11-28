@@ -1,10 +1,11 @@
-#include "drivers/serial/serial.h"
-#include "drivers/vga/vga.h"
 // #include "lib/log.h"
+#include "arch/x86/cpu/cpu.h"
 #include "arch/x86/gdt/gdt.h"
 #include "arch/x86/idt/idt.h"
 #include "arch/x86/pic/pic.h"
 #include "drivers/keyboard/kbd.h"
+#include "drivers/serial/serial.h"
+#include "drivers/vga/vga.h"
 #include "lib/stdio.h"
 
 char *os_name = "little_os";
@@ -32,14 +33,10 @@ int kmain() {
   /* Init driver */
   kbd_init();
 
-  __asm__ volatile("sti"); // Allow the CPU to respond to interrupts
+  cpu_interrupts_enable();
   serial_write(SERIAL_COM1_BASE, "interrupts enabled\n", 19);
 
-  for (;;) { // wait next interrupt
-    __asm__ volatile("hlt");
-  }
-
-  __asm__ volatile("cli");
+  cpu_halt();
 
   /* VGA test */
   // char *buf = "----------Hello World!----------\n";
