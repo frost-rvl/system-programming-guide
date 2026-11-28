@@ -1,6 +1,7 @@
 #ifndef LOG_H
 #define LOG_H
 
+#include "stdio.h"
 enum { LOG_DEBUG, LOG_INFO, LOG_ERROR, LOG_RESET };
 
 /* log_msg
@@ -10,6 +11,6 @@ enum { LOG_DEBUG, LOG_INFO, LOG_ERROR, LOG_RESET };
  * type : the log type
  * msg : the messages to print
  * */
-void log_msg(unsigned int device, unsigned int type, const char *msg);
+void log_msg(unsigned int type, const char *msg);
 
 #endif // LOG_H

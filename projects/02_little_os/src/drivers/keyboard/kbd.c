@@ -39,7 +39,6 @@ PUBLIC uint8_t kbd_read_scan_code(void) { return inb(KBD_DATA_PORT); }
 PUBLIC void kbd_handle(uint8_t scancode) {
   char c = scancode_to_ascii(scancode);
   if (c) {
-    putchar(DEVICE_SERIAL, c);
-    putchar(DEVICE_VGA, c);
+    putchar(c);
   }
 }

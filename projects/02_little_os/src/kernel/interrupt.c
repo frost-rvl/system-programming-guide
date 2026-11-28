@@ -18,7 +18,7 @@ PUBLIC void interrupt_handler(struct cpu_state cpu, uint32_t interrupt,
   if (interrupt == PIC_IRQ(IRQ_KEYBOARD)) {
     // DEBUG: serial_write(SERIAL_COM1_BASE, "kbd\n", 4);
     uint8_t sc = kbd_read_scan_code();
-    printf(DEVICE_SERIAL, "sc=%x\n", sc);
+    dprintf(DEVICE_SERIAL, "sc=%x\n", sc);
     kbd_handle(sc);
   }
 

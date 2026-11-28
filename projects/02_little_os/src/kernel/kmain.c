@@ -9,6 +9,9 @@
 char *os_name = "little_os";
 
 int kmain() {
+  /* Init stdio */
+  stdio_set_device(DEVICE_VGA);
+
   /* Segment setup */
   gdt_init();
 
@@ -18,7 +21,7 @@ int kmain() {
   serial_configure_buffers(SERIAL_COM1_BASE);
   serial_configure_modem(SERIAL_COM1_BASE);
   fb_clear_screen();
-  printf(DEVICE_VGA, "%s", os_name);
+  printf("%s\n", os_name);
 
   /* Remap interrupt controller then build IDT */
   pic_remap(PIC1_OFFSET, PIC2_OFFSET);
