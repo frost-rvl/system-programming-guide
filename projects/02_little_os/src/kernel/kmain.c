@@ -2,12 +2,14 @@
 #include "../drivers/vga/vga.h"
 // #include "../lib/log.h"
 #include "../arch/x86/gdt/gdt.h"
+#include "../arch/x86/idt/idt.h"
+#include "../arch/x86/pic/pic.h"
 #include "../lib/stdio.h"
 
 char *os_name = "little_os";
 
 int kmain() {
-  /*GDT init*/
+  /* Segment setup */
   gdt_init();
 
   /* Configure COM1 */
@@ -15,10 +17,23 @@ int kmain() {
   serial_configure_line(SERIAL_COM1_BASE);
   serial_configure_buffers(SERIAL_COM1_BASE);
   serial_configure_modem(SERIAL_COM1_BASE);
-
-  /* Startup initialization */
   fb_clear_screen();
   printf(DEVICE_VGA, "%s", os_name);
+
+  /* Remap interrupt controller then build IDT */
+  pic_remap(PIC1_OFFSET, PIC2_OFFSET);
+  idt_init();
+
+  /* Unmask handled IRQ */
+  pic_irq_unmask(IRQ_TIMER);
+  pic_irq_unmask(IRQ_KEYBOARD);
+
+  __asm__ volatile("sti"); // Allow the CPU to respond to interrupts
+  serial_write(SERIAL_COM1_BASE, "interrupts enabled\n", 19);
+
+  for (;;) { // wait next interrupt
+    __asm__ volatile("hlt");
+  }
 
   /* VGA test */
   // char *buf = "----------Hello World!----------\n";
