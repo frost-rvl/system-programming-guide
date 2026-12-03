@@ -1,25 +1,49 @@
-SOURCES_C = $(shell find src -name '*.c')
-SOURCES_ASM = $(shell find src -name '*.s')
+SOURCES_C := $(shell find src tests -type f -name '*.c')
+SOURCES_ASM := $(shell find src -type f -name '*.s')
 
-OBJECTS_C = $(patsubst src/%.c,build/%.o,$(SOURCES_C))
-OBJECTS_ASM = $(patsubst src/%.s,build/%_asm.o,$(SOURCES_ASM))
-OBJECTS = $(OBJECTS_C) $(OBJECTS_ASM)
+OBJECTS_C := \
+	$(patsubst src/%.c,build/%.o,$(filter src/%.c, $(SOURCES_C))) \
+	$(patsubst tests/%.c,build/tests/%.o,$(filter tests/%.c, $(SOURCES_C))) \
+
+OBJECTS_ASM := $(patsubst src/%.s,build/%_asm.o,$(SOURCES_ASM))
+OBJECTS := $(OBJECTS_C) $(OBJECTS_ASM)
 
 CC= gcc
-CFLAGS= -g -DPUBLIC= -DPRIVATE=static -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector \
-				-nostartfiles -nodefaultlibs -Wall -Wextra -Werror -c -Isrc
+AS = nasm
+LD = ld
+
+CFLAGS= -g -DPUBLIC= -DPRIVATE=static -m32 \
+				-nostdlib -nostdinc -fno-builtin \
+				-fno-stack-protector -nostartfiles \
+				-nodefaultlibs -Wall -Wextra -Werror \
+				-Isrc
 
 LDFLAGS= -T link.ld -melf_i386
-AS= nasm
 ASFLAGS= -f elf
 
-all: kernel.elf
+KERNEL = build/kernel.elf
 
-kernel.elf: $(OBJECTS)
-	ld $(LDFLAGS) $(OBJECTS) -o build/kernel.elf
+.PHONY: all clean run serial debug
 
-little_os.iso: kernel.elf
-	cp build/kernel.elf iso/boot/kernel.elf	
+all: $(KERNEL)
+
+$(KERNEL): $(OBJECTS)
+	$(LD) $(LDFLAGS) $(OBJECTS) -o $@
+
+build/%.o: src/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/tests/%.o: tests/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/%_asm.o: src/%.s
+	mkdir -p $(dir $@)
+	$(AS)	$(ASFLAGS) $< -o $@
+
+little_os.iso: $(KERNEL)
+	cp $(KERNEL) iso/boot/kernel.elf	
 	genisoimage -R  \
 		-b boot/grub/stage2_eltorito	\
 		-no-emul-boot	\
@@ -28,7 +52,7 @@ little_os.iso: kernel.elf
 		-input-charset utf8	\
 		-quiet	\
 		-boot-info-table	\
-		-o little_os.iso	\
+		-o $@	\
 		iso
 
 run: little_os.iso
@@ -40,15 +64,8 @@ serial: little_os.iso
 		-serial stdio
 
 debug: little_os.iso
-	qemu-system-i386 -s -S -cdrom little_os.iso
-
-build/%.o: src/%.c
-	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $< -o $@
-
-build/%_asm.o: src/%.s
-	mkdir -p $(dir $@)
-	$(AS)	$(ASFLAGS) $< -o $@
+	qemu-system-i386 -s -S -cdrom little_os.iso \
+		-serial stdio
 
 clean:
-	rm -rf build/* build/kernel.elf little_os.iso
+	rm -rf build little_os.iso iso/boot/kernel.elf
