@@ -3,6 +3,7 @@ CompileFlags:
     - "-DPUBLIC="
     - "-DPRIVATE=static"
     - -Isrc/lib
+    - -Isrc/tests
     - -m32
     - -ffreestanding
     - -nostdinc
